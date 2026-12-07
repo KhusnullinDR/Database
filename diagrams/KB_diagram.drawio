@@ -1,0 +1,395 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="KB-диаграмма" id="d1">
+    <mxGraphModel dx="2000" dy="949" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3160" pageHeight="1777" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="kb1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Товар/E1&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID товара&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Артикул&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID категории&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="114" width="270" x="565" y="783" as="geometry" />
+        </mxCell>
+        <mxCell id="kb2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Поставщик/E2&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID поставщика&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;ИНН&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="125" y="793" as="geometry" />
+        </mxCell>
+        <mxCell id="kb3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Партия товара/E3&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID партии&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;FK1, AK1.1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;ID товара&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;AK1.2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;Номер партии&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID поставки&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="134" width="270" x="1005" y="773" as="geometry" />
+        </mxCell>
+        <mxCell id="kb4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Экземпляр товара/E4&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID экземпляра&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Серийный номер&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID партии&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID склада&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK3&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID пункта&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="154" width="270" x="1445" y="763" as="geometry" />
+        </mxCell>
+        <mxCell id="kb5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Регион/E5&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID региона&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Название&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="1005" y="1433" as="geometry" />
+        </mxCell>
+        <mxCell id="kb6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Цена/E6&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID цены&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;FK1, AK1.1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;ID товара&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK2, AK1.2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID региона&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;AK1.3&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;Дата начала&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="134" width="270" x="565" y="1413" as="geometry" />
+        </mxCell>
+        <mxCell id="kb7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Корпоративный клиент/E7&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID корп. клиента&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;ИНН&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="2765" y="153" as="geometry" />
+        </mxCell>
+        <mxCell id="kb8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Корпоративный договор/E8&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID договора&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Номер договора&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID корп. клиента&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="114" width="270" x="2765" y="463" as="geometry" />
+        </mxCell>
+        <mxCell id="kb9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Лимит задолженности/E9&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID лимита&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;FK1, AK1.1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;ID договора&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;AK1.2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;Дата начала&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="114" width="270" x="2765" y="783" as="geometry" />
+        </mxCell>
+        <mxCell id="kb10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Склад/E10&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID склада&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Название&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID региона&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="114" width="270" x="530" y="1127" as="geometry" />
+        </mxCell>
+        <mxCell id="kb11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Пункт самовывоза/E11&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID пункта&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Название&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID региона&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="114" width="270" x="1445" y="1103" as="geometry" />
+        </mxCell>
+        <mxCell id="kb12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align: center; font-weight: bold; border-bottom: 1px solid rgb(0, 0, 0); padding: 5px;&quot;&gt;Заказ/E12&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right: 1px solid rgb(0, 0, 0); padding: 1px 4px; width: 66px; font-size: 10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID заказа&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right: 1px solid rgb(0, 0, 0); padding: 1px 4px; width: 66px; font-size: 10px; border-top: 1px solid rgb(0, 0, 0);&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding: 1px 4px; border-top: 1px solid rgb(0, 0, 0);&quot;&gt;Номер заказа&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right: 1px solid rgb(0, 0, 0); padding: 1px 4px; width: 66px; font-size: 10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID частного клиента&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right: 1px solid rgb(0, 0, 0); padding: 1px 4px; width: 66px; font-size: 10px;&quot;&gt;FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID договора&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right: 1px solid rgb(0, 0, 0); padding: 1px 4px; width: 66px; font-size: 10px;&quot;&gt;FK3&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID пункта&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right: 1px solid rgb(0, 0, 0); padding: 1px 4px; width: 66px; font-size: 10px;&quot;&gt;FK4&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID сотрудника&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right: 1px solid rgb(0, 0, 0); padding: 1px 4px; width: 66px; font-size: 10px;&quot;&gt;&lt;br&gt;&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;br&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right: 1px solid rgb(0, 0, 0); padding: 1px 4px; width: 66px; font-size: 10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="194" width="270" x="1885" y="743" as="geometry" />
+        </mxCell>
+        <mxCell id="kb13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Позиция заказа/E13&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID позиции&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;FK1, AK1.1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;ID заказа&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK2, AK1.2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID товара&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="114" width="270" x="2325" y="1423" as="geometry" />
+        </mxCell>
+        <mxCell id="kb14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Резерв/E14&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID резерва&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;ID позиции&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID склада&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="114" width="270" x="1445" y="1423" as="geometry" />
+        </mxCell>
+        <mxCell id="kb15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Перемещение/E15&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID перемещения&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Номер перемещения&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID склада&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID пункта&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK3&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID заказа&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK4&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID сотрудника&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="174" width="270" x="1005" y="433" as="geometry" />
+        </mxCell>
+        <mxCell id="kb16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Приёмка перемещения/E16&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID приёмки&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Номер приёмки&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID перемещения&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID сотрудника&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="134" width="270" x="1005" y="133" as="geometry" />
+        </mxCell>
+        <mxCell id="kb17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Возврат/E17&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID возврата&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Номер возврата&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID заказа&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID сотрудника&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="134" width="270" x="2325" y="453" as="geometry" />
+        </mxCell>
+        <mxCell id="kb18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Гарантийное обращение/E18&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID обращения&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Номер обращения&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID позиции&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID экземпляра&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK3&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID партии&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="154" width="270" x="1885" y="1310" as="geometry" />
+        </mxCell>
+        <mxCell id="kb19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Категория товара/E19&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID категории&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Название&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="125" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="kb20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Поставка/E20&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID поставки&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Номер поставки&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID поставщика&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID склада&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="134" width="270" x="125" y="453" as="geometry" />
+        </mxCell>
+        <mxCell id="kb21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Частный клиент/E21&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID частного клиента&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Телефон&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="2325" y="793" as="geometry" />
+        </mxCell>
+        <mxCell id="kb22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Сотрудник/E22&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID сотрудника&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Табельный номер&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="1445" y="153" as="geometry" />
+        </mxCell>
+        <mxCell id="kb23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Выдача заказа/E23&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID выдачи&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Номер выдачи&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID заказа&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="114" width="270" x="2325" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="kb24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Оплата/E24&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID оплаты&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;border-top:1px solid #000;&quot;&gt;AK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;border-top:1px solid #000;&quot;&gt;Номер платёжного документа&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;ID заказа&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="114" width="270" x="1885" y="463" as="geometry" />
+        </mxCell>
+        <mxCell id="kb25" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Остаток на складе/E25&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID товара&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID склада&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="125" y="1137" as="geometry" />
+        </mxCell>
+        <mxCell id="kb26" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Остаток в пункте/E26&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID товара&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID пункта&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="1040" y="1113" as="geometry" />
+        </mxCell>
+        <mxCell id="kb27" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Строка перемещения/E27&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID перемещения&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID товара&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="125" y="153" as="geometry" />
+        </mxCell>
+        <mxCell id="kb28" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Экземпляр в перемещении/E28&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID перемещения&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID экземпляра&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="1445" y="473" as="geometry" />
+        </mxCell>
+        <mxCell id="kb29" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Строка приёмки/E29&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID приёмки&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID товара&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="565" y="473" as="geometry" />
+        </mxCell>
+        <mxCell id="kb30" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Экземпляр в приёмке/E30&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID приёмки&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID экземпляра&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="565" y="153" as="geometry" />
+        </mxCell>
+        <mxCell id="kb31" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Позиция выдачи/E31&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID выдачи&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID позиции&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="2390" y="1241" as="geometry" />
+        </mxCell>
+        <mxCell id="kb32" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Экземпляр в выдаче/E32&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID выдачи&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID экземпляра&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="1870" y="1050" as="geometry" />
+        </mxCell>
+        <mxCell id="kb33" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Позиция возврата/E33&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID возврата&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID позиции&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="2765" y="1113" as="geometry" />
+        </mxCell>
+        <mxCell id="kb34" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;align=left;overflow=fill;fillColor=#ffffff;spacing=0;" value="&lt;table style=&quot;width:100%;height:100%;border-collapse:collapse;font-size:11px;&quot;&gt;&lt;tr&gt;&lt;td colspan=&quot;2&quot; style=&quot;text-align:center;font-weight:bold;border-bottom:1px solid #000;padding:5px;&quot;&gt;Экземпляр в возврате/E34&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK1&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID возврата&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;PK, FK2&lt;/td&gt;&lt;td style=&quot;padding:1px 4px;&quot;&gt;&lt;b&gt;&lt;u&gt;ID экземпляра&lt;/u&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr style=&quot;height:100%&quot;&gt;&lt;td style=&quot;border-right:1px solid #000;padding:1px 4px;width:66px;font-size:10px;&quot;&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="94" width="270" x="1885" y="153" as="geometry" />
+        </mxCell>
+        <mxCell id="k0" edge="1" parent="1" source="kb19" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;entryX=0.091;entryY=1.006;entryDx=0;entryDy=0;entryPerimeter=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" target="kb1" value="классифицирует">
+          <mxGeometry relative="1" x="-0.52" y="-6" as="geometry">
+            <mxPoint y="1" as="offset" />
+            <Array as="points">
+              <mxPoint x="590" y="973.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k1" edge="1" parent="1" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" value="поступает партиями">
+          <mxGeometry relative="1" x="0.1176" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="835" y="880" as="sourcePoint" />
+            <mxPoint x="1005" y="880" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k2" edge="1" parent="1" source="kb20" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb3" value="состоит из">
+          <mxGeometry relative="1" x="0.2922" y="3" as="geometry">
+            <mxPoint y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k3" edge="1" parent="1" source="kb2" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb20" value="выполняет">
+          <mxGeometry relative="1" x="0.2913" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k4" edge="1" parent="1" source="kb10" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb20" value="принимает">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k5" edge="1" parent="1" source="kb3" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb4" value="порождает">
+          <mxGeometry relative="1" x="-0.4706" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k6" edge="1" parent="1" source="kb10" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=diamond;startFill=0;endArrow=oval;endFill=1;" target="kb4" value="хранит">
+          <mxGeometry relative="1" x="0.1141" y="-2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k7" edge="1" parent="1" source="kb11" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=diamond;startFill=0;endArrow=oval;endFill=1;" target="kb4" value="хранит">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k8" edge="1" parent="1" source="kb1" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;exitX=0.131;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;" target="kb6" value="имеет">
+          <mxGeometry relative="1" x="0.0476" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="720" />
+              <mxPoint x="70" y="720" />
+              <mxPoint x="70" y="1480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k9" edge="1" parent="1" source="kb5" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb6" value="действует в">
+          <mxGeometry relative="1" x="-0.1176" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k10" edge="1" parent="1" source="kb5" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb10" value="включает">
+          <mxGeometry relative="1" x="0.5134" y="3" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k11" edge="1" parent="1" source="kb5" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb11" value="включает">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k12" edge="1" parent="1" source="kb7" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb8" value="заключает">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k13" edge="1" parent="1" source="kb8" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb9" value="ограничивает">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k14" edge="1" parent="1" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=diamond;startFill=0;endArrow=oval;endFill=1;" value="оформляет">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2325" y="870.0000000000002" as="sourcePoint" />
+            <mxPoint x="2155" y="870.0000000000002" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k15" edge="1" parent="1" source="kb8" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=diamond;startFill=0;endArrow=oval;endFill=1;" target="kb12" value="покрывает">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k16" edge="1" parent="1" source="kb11" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;exitX=0.871;exitY=0.002;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.278;entryY=1.001;entryDx=0;entryDy=0;entryPerimeter=0;" target="kb12" value="место выдачи">
+          <mxGeometry relative="1" x="-0.6278" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1680" y="1000" />
+              <mxPoint x="1960" y="1000" />
+            </Array>
+            <mxPoint x="1960" y="940" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k17" edge="1" parent="1" source="kb22" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb12" value="ведёт">
+          <mxGeometry relative="1" x="-0.4246" y="-1" as="geometry">
+            <mxPoint x="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k19" edge="1" parent="1" source="kb12" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;entryX=0.25;entryY=0;entryDx=0;entryDy=0;exitX=0.869;exitY=1.001;exitDx=0;exitDy=0;exitPerimeter=0;" target="kb13" value="состоит из">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k20" edge="1" parent="1" source="kb1" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;exitX=0.576;exitY=0.997;exitDx=0;exitDy=0;exitPerimeter=0;" target="kb13" value="указан в">
+          <mxGeometry relative="1" x="0.0953" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="720" y="1040" />
+              <mxPoint x="880" y="1040" />
+              <mxPoint x="880" y="1600" />
+              <mxPoint x="2460" y="1600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k21" edge="1" parent="1" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" value="резервируется">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2020" y="1500" />
+            </Array>
+            <mxPoint x="2325" y="1500.0000000000002" as="sourcePoint" />
+            <mxPoint x="1715" y="1500.0000000000002" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k22" edge="1" parent="1" source="kb10" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb14" value="содержит">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k23" edge="1" parent="1" source="kb10" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;entryX=0.059;entryY=1.002;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.709;exitY=0.003;exitDx=0;exitDy=0;exitPerimeter=0;" target="kb15" value="участвует в">
+          <mxGeometry relative="1" x="0.6321" y="-3" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k24" edge="1" parent="1" source="kb11" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb15" value="участвует в">
+          <mxGeometry relative="1" x="-0.5385" y="3" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k25" edge="1" parent="1" source="kb12" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=diamond;startFill=0;endArrow=oval;endFill=1;" target="kb15" value="инициирует">
+          <mxGeometry relative="1" x="0.3896" y="3" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k26" edge="1" parent="1" source="kb22" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb15" value="отвечает за">
+          <mxGeometry relative="1" x="0.5312" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k27" edge="1" parent="1" source="kb15" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb16" value="принимается">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k28" edge="1" parent="1" source="kb22" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb16" value="проводит">
+          <mxGeometry relative="1" x="0.4706" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k29" edge="1" parent="1" source="kb12" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb23" value="выдаётся">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k30" edge="1" parent="1" source="kb12" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb17" value="возвращается">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k31" edge="1" parent="1" source="kb22" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb17" value="оформляет">
+          <mxGeometry relative="1" x="0.0771" y="-3" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k32" edge="1" parent="1" source="kb13" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;entryX=0.999;entryY=0.902;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;exitY=0.25;exitDx=0;exitDy=0;" target="kb18" value="подтверждает">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k33" edge="1" parent="1" source="kb4" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=diamond;startFill=0;endArrow=oval;endFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=1;exitY=0.694;exitDx=0;exitDy=0;exitPerimeter=0;" target="kb18" value="предмет">
+          <mxGeometry relative="1" x="-0.2482" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1800" y="870" />
+              <mxPoint x="1800" y="1200" />
+              <mxPoint x="2020" y="1200" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k34" edge="1" parent="1" source="kb3" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=diamond;startFill=0;endArrow=oval;endFill=1;exitX=1;exitY=0.87;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.275;entryY=0.01;entryDx=0;entryDy=0;entryPerimeter=0;" target="kb18" value="предмет">
+          <mxGeometry relative="1" x="0.3122" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1360" y="890" />
+              <mxPoint x="1360" y="1280" />
+              <mxPoint x="1650" y="1280" />
+              <mxPoint x="1960" y="1280" />
+            </Array>
+            <mxPoint x="1240" y="920" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k35" edge="1" parent="1" source="kb12" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;dashed=1;startArrow=none;endArrow=oval;endFill=1;" target="kb24" value="оплачивается">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k36" edge="1" parent="1" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;entryX=0.72;entryY=0.019;entryDx=0;entryDy=0;entryPerimeter=0;" target="kb25" value="лежит на складе">
+          <mxGeometry relative="1" x="0.2527" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="640" y="1080" />
+              <mxPoint x="320" y="1080" />
+            </Array>
+            <mxPoint x="640" y="900" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k37" edge="1" parent="1" source="kb10" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="kb25" value="хранит">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k38" edge="1" parent="1" source="kb1" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb26" value="лежит в пункте">
+          <mxGeometry relative="1" x="-0.1074" y="4" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k39" edge="1" parent="1" source="kb11" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb26" value="хранит">
+          <mxGeometry relative="1" x="-0.4706" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k40" edge="1" parent="1" source="kb15" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb27" value="включает">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k41" edge="1" parent="1" source="kb1" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" value="перемещается">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="360" y="250" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k42" edge="1" parent="1" source="kb15" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb28" value="включает">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k43" edge="1" parent="1" source="kb4" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb28" value="перемещается">
+          <mxGeometry relative="1" x="0.4592" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k44" edge="1" parent="1" source="kb16" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb29" value="фиксирует">
+          <mxGeometry relative="1" x="-0.5085" y="3" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k45" edge="1" parent="1" source="kb1" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb29" value="принимается">
+          <mxGeometry relative="1" x="0.4167" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k46" edge="1" parent="1" source="kb16" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb30" value="фиксирует">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k47" edge="1" parent="1" source="kb4" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;exitX=0;exitY=0.25;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" target="kb30" value="принимается">
+          <mxGeometry relative="1" x="0.3811" as="geometry">
+            <mxPoint x="-1" as="offset" />
+            <Array as="points">
+              <mxPoint x="1400" y="801.5" />
+              <mxPoint x="1400" y="80" />
+              <mxPoint x="767.5" y="80" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k48" edge="1" parent="1" source="kb23" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;exitX=0.738;exitY=0.998;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;" target="kb31" value="включает">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2530" y="1220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k49" edge="1" parent="1" source="kb13" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;exitX=0.74;exitY=0.01;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitPerimeter=0;" target="kb31" value="выдаётся">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k50" edge="1" parent="1" source="kb23" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb32" value="передаёт">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k51" edge="1" parent="1" source="kb4" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb32" value="выдаётся">
+          <mxGeometry relative="1" x="-0.6233" y="2" as="geometry">
+            <mxPoint x="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k52" edge="1" parent="1" source="kb17" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb33" value="включает">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k53" edge="1" parent="1" source="kb13" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" target="kb33" value="возвращается">
+          <mxGeometry relative="1" x="-0.3364" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="2970" y="1480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="k54" edge="1" parent="1" source="kb17" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb34" value="включает">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="k55" edge="1" parent="1" source="kb4" style="html=1;rounded=0;endSize=8;startSize=10;labelBackgroundColor=#ffffff;fontSize=10;strokeWidth=1.2;startArrow=none;endArrow=oval;endFill=1;" target="kb34" value="возвращается">
+          <mxGeometry relative="1" x="0.2873" y="2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
