@@ -49,20 +49,21 @@ DEFAULT_ROWS_PER_SCALE = {
     "product_batches": 120,
     "product_items": 1230,
     "orders": 1200,
+    "order_status_history": 4440,
     "order_lines": 1800,
     "reserves": 1801,
-    "transfers": 884,
-    "transfer_receipts": 822,
+    "transfers": 844,
+    "transfer_receipts": 782,
     "returns": 60,
     "warranty_claims": 60,
     "order_issues": 641,
     "payments": 641,
     "warehouse_stock": 120,
     "pickup_point_stock": 120,
-    "transfer_lines": 1324,
-    "transfer_items": 631,
-    "receipt_lines": 1232,
-    "receipt_items": 586,
+    "transfer_lines": 1284,
+    "transfer_items": 611,
+    "receipt_lines": 1192,
+    "receipt_items": 566,
     "issue_lines": 960,
     "issue_items": 465,
     "return_lines": 60,
@@ -104,8 +105,9 @@ TABLE_COLUMNS: dict[str, list[str]] = {
     "product_items": ["item_id", "serial_number", "batch_id", "warehouse_id", "pickup_point_id", "status"],
     "prices": ["price_id", "product_id", "region_id", "start_date", "end_date", "amount"],
     "corporate_contracts": ["contract_id", "contract_number", "corporate_client_id", "start_date", "end_date", "payment_delay_days", "discount_percent", "status"],
-    "credit_limits": ["limit_id", "contract_id", "start_date", "end_date", "amount"],
-    "orders": ["order_id", "order_number", "created_at", "private_client_id", "contract_id", "pickup_point_id", "employee_id", "status", "payment_due_date"],
+    "credit_limits": ["limit_id", "contract_id", "start_date", "end_date", "amount", "currency"],
+    "orders": ["order_id", "order_number", "created_at", "private_client_id", "contract_id", "pickup_point_id", "employee_id", "status", "payment_due_date", "warehouse_id"],
+    "order_status_history": ["order_id", "changed_at", "status"],
     "order_lines": ["order_line_id", "order_id", "product_id", "quantity", "price"],
     "reserves": ["reserve_id", "order_line_id", "warehouse_id", "quantity", "created_at", "expires_at", "status"],
     "transfers": ["transfer_id", "transfer_number", "warehouse_id", "pickup_point_id", "order_id", "employee_id", "direction", "sent_at", "status"],
@@ -343,8 +345,8 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
         # пример для проверки отказа по превышению кредитного лимита в ЛР6.
         limit = Decimal("100000.00") if i == 60 else Decimal(rng.randrange(8000000, 20000001, 100000))
         contract_limit_amount[contract_id] = limit
-        ds.add("credit_limits", contract_id, old_limit_start, old_limit_end, money(limit * Decimal("0.8")))
-        ds.add("credit_limits", contract_id, current_limit_start, None, money(limit))
+        ds.add("credit_limits", contract_id, old_limit_start, old_limit_end, money(limit * Decimal("0.8")), "RUB")
+        ds.add("credit_limits", contract_id, current_limit_start, None, money(limit), "RUB")
     # Четыре неактивных исторических договора демонстрируют все остальные статусы.
     extra_contract_statuses = ["проект", "приостановлен", "расторгнут", "истёк"]
     for i, status in enumerate(extra_contract_statuses, 1):
@@ -352,8 +354,8 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
         end_date = as_of - timedelta(days=30) if status in ("расторгнут", "истёк") else None
         contract_id = ds.add("corporate_contracts", f"CTR-{cohort + 1:03d}-H{i:03d}",
                              client_id, contract_start, end_date, 30, 0, status)
-        ds.add("credit_limits", contract_id, old_limit_start, old_limit_end, "500000.00")
-        ds.add("credit_limits", contract_id, current_limit_start, None, "750000.00")
+        ds.add("credit_limits", contract_id, old_limit_start, old_limit_end, "500000.00", "RUB")
+        ds.add("credit_limits", contract_id, current_limit_start, None, "750000.00", "RUB")
     ids["corporate_contracts"] = active_contracts
     order_contracts = active_contracts[:-1]  # последний договор — контрольный, без заказов
     credit_limit_test = {
@@ -382,6 +384,7 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
     order_specs: list[dict[str, Any]] = []
     multiwarehouse_spec: dict[str, Any] | None = None
     base_year = as_of.year
+    direct_counts = Counter()
 
     for order_index, (scenario, line_count) in enumerate(scenario_orders, 1):
         region_id = (order_index - 1) % 3 + 1
@@ -390,7 +393,7 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
         age_ranges = {
             "created": (0, 5), "cancelled": (3, 25), "expired_reserve": (12, 45),
             "confirmed": (1, 7), "sent": (3, 10), "partial_receipt": (3, 10),
-            "ready": (2, 12), "partial_issue": (5, 25), "paid": (5, 180),
+            "ready": (2, 12), "partial_issue": (5, 25), "paid": (5, 350),
             "corporate_debt": (90, 180), "return": (35, 160), "warranty": (35, 160),
         }
         min_age, max_age = age_ranges[scenario]
@@ -406,6 +409,10 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
             line_types = ["serial", "bulk"]
             if rng.random() < 0.5:
                 line_types.reverse()
+
+        direct = scenario == "paid" and line_count == 1 and direct_counts[line_types[0]] < 20
+        if direct:
+            direct_counts[line_types[0]] += 1
 
         is_corporate = scenario == "corporate_debt" or rng.random() < 0.25
         if is_corporate:
@@ -429,10 +436,22 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
             "ready": "готов к выдаче", "partial_issue": "выдан частично",
             "paid": "закрыт", "corporate_debt": "закрыт", "return": "закрыт", "warranty": "закрыт",
         }
+        order_created = iso_ts(order_day, rng.choice([8, 9, 10, 11, 12, 13, 14, 15, 16, 17]))
         order_id = ds.add("orders", f"ORD-{cohort + 1:03d}-{order_index:07d}",
-                          iso_ts(order_day, rng.choice([8, 9, 10, 11, 12, 13, 14, 15, 16, 17])),
-                          private_client_id, contract_id, point_id, employee_id,
-                          status_map[scenario], due_date)
+                          order_created,
+                          private_client_id, contract_id, None if direct else point_id, employee_id,
+                          status_map[scenario], due_date, base_warehouse if direct else None)
+        ds.add("order_status_history", order_id, order_created, "создан")
+        if scenario == "cancelled":
+            ds.add("order_status_history", order_id, iso_ts(order_day, 19), "отменён")
+        elif scenario not in ("created", "expired_reserve"):
+            ds.add("order_status_history", order_id, iso_ts(order_day, 19), "подтверждён")
+            if scenario in MOVED_SCENARIOS and not direct:
+                ds.add("order_status_history", order_id, iso_ts(order_day + timedelta(days=1), 10), "в пути")
+                if scenario not in ("sent", "partial_receipt"):
+                    ds.add("order_status_history", order_id, iso_ts(order_day + timedelta(days=2), 11), "готов к выдаче")
+            if scenario in ISSUE_SCENARIOS:
+                ds.add("order_status_history", order_id, iso_ts(order_day + timedelta(days=3), 14), status_map[scenario])
 
         line_specs: list[dict[str, Any]] = []
         for line_no, line_type in enumerate(line_types):
@@ -480,8 +499,20 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
         order_specs.append({
             "order_id": order_id, "scenario": scenario, "day": order_day,
             "region_id": region_id, "point_id": point_id, "employee_id": employee_id,
-            "contract_id": contract_id, "lines": line_specs,
+            "contract_id": contract_id, "lines": line_specs, "direct": direct, "warehouse_id": base_warehouse,
         })
+
+    # Консервативная верхняя граница долга: полная стоимость всех заказов
+    # договора, даже оплаченных/отменённых. Базовые лимиты не ниже этой суммы.
+    # Контрольные лимиты для запроса №3 будут снижены после формирования оплат.
+    gross_by_contract = defaultdict(Decimal)
+    for order in order_specs:
+        if order["contract_id"] is not None:
+            gross_by_contract[order["contract_id"]] += sum(l["unit_price"] * l["quantity"] for l in order["lines"])
+    for i, row in enumerate(ds.rows["credit_limits"]):
+        if row[1] in gross_by_contract:
+            bound = gross_by_contract[row[1]] + Decimal("100000.00")
+            ds.rows["credit_limits"][i] = (*row[:4], money(max(Decimal(row[4]), bound)), row[5])
 
     # 7. Поставки и партии. Количество каждой партии покрывает спрос на отправку
     # плюс страховой остаток; поэтому складские остатки не становятся отрицательными.
@@ -544,7 +575,7 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
                 "corporate_debt": "исполнен", "return": "исполнен", "warranty": "исполнен",
             }[order["scenario"]]
             for warehouse_id, qty in line["allocations"]:
-                created_at = iso_ts(order["day"], 9)
+                created_at = iso_ts(order["day"], 20)
                 expires_day = order["day"] + timedelta(days=3 if order["scenario"] == "expired_reserve" else 7)
                 if order["scenario"] == "sent":
                     expires_day = as_of + timedelta(days=2)
@@ -569,6 +600,10 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
                 examples.setdefault("confirmed_order_id", order_id)
             if scenario == "cancelled":
                 examples.setdefault("cancelled_order_id", order_id)
+            continue
+
+        if order["direct"]:
+            examples.setdefault("direct_warehouse_order_id", order_id)
             continue
 
         groups: dict[int, list[tuple[dict[str, Any], int]]] = defaultdict(list)
@@ -656,7 +691,13 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
                 issued_qty = max(1, issued_qty - 1)
             ds.add("issue_lines", issue_id, line["line_id"], issued_qty)
             issued_total += line["unit_price"] * issued_qty
-            pickup_stock[(line["product_id"], order["point_id"])] -= issued_qty
+            if order["direct"]:
+                key = (line["product_id"], order["warehouse_id"])
+                warehouse_stock[key] -= issued_qty
+                if line["serial"]:
+                    line["received_items"].append(available_items[key].pop(0))
+            else:
+                pickup_stock[(line["product_id"], order["point_id"])] -= issued_qty
             if line["serial"]:
                 if len(line["received_items"]) != 1:
                     raise RuntimeError(f"Серийный товар позиции {line['line_id']} не был полностью принят до выдачи")
@@ -818,7 +859,61 @@ def generate_dataset(scale: int, seed: int, as_of: date) -> tuple[Dataset, list[
     for cohort in range(scale):
         cohort_seed = seed + cohort * 1_000_003
         manifests.append(generate_cohort(ds, cohort, cohort_seed, as_of))
+    configure_credit_scenarios(ds, manifests, as_of)
     return ds, manifests
+
+
+def debt_by_contract(ds: Dataset, as_of: date) -> dict[int, Decimal]:
+    """Занятый лимит по правилам запроса №3 на конец отчётного дня (UTC)."""
+    cutoff = iso_ts(as_of + timedelta(days=1), 0)
+    latest = {}
+    for order_id, changed_at, status in ds.rows["order_status_history"]:
+        if changed_at < cutoff and (order_id not in latest or changed_at > latest[order_id][0]):
+            latest[order_id] = (changed_at, status)
+    accepted_statuses = {"подтверждён", "в пути", "готов к выдаче", "выдан частично", "закрыт"}
+    contracts = {r[0]: r for r in ds.rows["corporate_contracts"]
+                 if r[7] == "действует" and r[3] <= as_of and (r[4] is None or r[4] >= as_of)}
+    eligible = {r[0]: r[4] for r in ds.rows["orders"]
+                if r[4] in contracts and r[2] < cutoff
+                and r[2][:10] >= contracts[r[4]][3].isoformat()
+                and r[0] in latest and latest[r[0]][1] in accepted_statuses}
+    totals = defaultdict(Decimal)
+    paid = defaultdict(Decimal)
+    for row in ds.rows["order_lines"]:
+        if row[1] in eligible:
+            totals[row[1]] += Decimal(row[4]) * row[3]
+    for row in ds.rows["payments"]:
+        if row[2] in eligible and row[3] < cutoff and row[5] == "проведён":
+            paid[row[2]] += Decimal(row[4])
+    debt = defaultdict(Decimal)
+    for order_id, contract_id in eligible.items():
+        debt[contract_id] += max(Decimal(0), totals[order_id] - paid[order_id])
+    return debt
+
+
+def configure_credit_scenarios(ds: Dataset, manifests: list[dict[str, Any]], as_of: date) -> None:
+    """Три превышения и один лимит, равный долгу, на каждый масштабный набор."""
+    debt = debt_by_contract(ds, as_of)
+    limit_rows = {r[1]: i for i, r in enumerate(ds.rows["credit_limits"])
+                  if r[2] <= as_of and (r[3] is None or r[3] >= as_of)}
+    for manifest in manifests:
+        candidates = set(manifest["ids"]["corporate_contracts"][:-1])
+        cases = []
+        for target in map(Decimal, ("300000.00", "100000.00", "50000.00", "0.00")):
+            suitable = [cid for cid in candidates if debt[cid] >= target and debt[cid] > 0]
+            if not suitable:
+                raise RuntimeError(f"Нет договора с достаточным долгом для сценария {target}")
+            cid = max(suitable, key=lambda k: (debt[k], -k))
+            candidates.remove(cid)
+            i = limit_rows[cid]
+            row = ds.rows["credit_limits"][i]
+            limit = debt[cid] - target
+            ds.rows["credit_limits"][i] = (*row[:4], money(limit), row[5])
+            cases.append({"contract_id": cid, "limit_id": row[0],
+                          "occupied_limit": money(debt[cid]), "credit_limit": money(limit),
+                          "excess": money(target),
+                          "expected_in_query_3": target >= Decimal("100000.00")})
+        manifest["examples"]["credit_limit_report_cases"] = cases
 
 
 def expected_counts(scale: int) -> dict[str, int]:
@@ -827,7 +922,7 @@ def expected_counts(scale: int) -> dict[str, int]:
     return result
 
 
-def validate_dataset(ds: Dataset) -> None:
+def validate_dataset(ds: Dataset, manifests: list[dict[str, Any]], as_of: date) -> None:
     """Быстрая проверка ссылок и основных бизнес-инвариантов до записи SQL."""
     pk = {table: {row[0] for row in rows} for table, rows in ds.rows.items() if table in IDENTITY_TABLES}
     pk["product_categories"] = {1, 2, 3, 4}
@@ -842,7 +937,8 @@ def validate_dataset(ds: Dataset) -> None:
         "prices": {1: "products", 2: "regions"},
         "corporate_contracts": {2: "corporate_clients"},
         "credit_limits": {1: "corporate_contracts"},
-        "orders": {3: "private_clients", 4: "corporate_contracts", 5: "pickup_points", 6: "employees"},
+        "orders": {3: "private_clients", 4: "corporate_contracts", 5: "pickup_points", 6: "employees", 9: "warehouses"},
+        "order_status_history": {0: "orders"},
         "order_lines": {1: "orders", 2: "products"},
         "reserves": {1: "order_lines", 2: "warehouses"},
         "transfers": {2: "warehouses", 3: "pickup_points", 4: "orders", 5: "employees"},
@@ -875,7 +971,7 @@ def validate_dataset(ds: Dataset) -> None:
         "employees": [(1,)], "products": [(1,)], "warehouses": [(1,)],
         "pickup_points": [(1,)], "supplies": [(1,)], "product_batches": [(1, 2)],
         "product_items": [(1,)], "prices": [(1, 2, 3)], "corporate_contracts": [(1,)],
-        "credit_limits": [(1, 2)], "orders": [(1,)], "order_lines": [(1, 2)],
+        "credit_limits": [(1, 2)], "orders": [(1,)], "order_status_history": [(0, 1)], "order_lines": [(1, 2)],
         "transfers": [(1,)], "transfer_receipts": [(1,)], "returns": [(1,)],
         "warranty_claims": [(1,)], "order_issues": [(1,)], "payments": [(1,)],
         "warehouse_stock": [(0, 1)], "pickup_point_stock": [(0, 1)],
@@ -894,6 +990,53 @@ def validate_dataset(ds: Dataset) -> None:
     for row in ds.rows["orders"]:
         if (row[3] is None) == (row[4] is None):
             raise RuntimeError(f"Заказ {row[0]} должен иметь ровно одного заказчика")
+        if (row[5] is None) == (row[9] is None):
+            raise RuntimeError(f"Заказ {row[0]} должен иметь ровно одно место выдачи")
+    histories = defaultdict(list)
+    for row in ds.rows["order_status_history"]:
+        histories[row[0]].append(row)
+    gross_by_contract = defaultdict(Decimal)
+    order_docs = {row[0]: row for row in ds.rows["orders"]}
+    for row in ds.rows["orders"]:
+        events = sorted(histories[row[0]], key=lambda e: e[1])
+        if not events or events[0][1:] != (row[2], "создан") or events[-1][2] != row[7]:
+            raise RuntimeError(f"Неверная история заказа {row[0]}")
+    for line in ds.rows["order_lines"]:
+        contract = order_docs[line[1]][4]
+        if contract is not None:
+            gross_by_contract[contract] += Decimal(line[4]) * line[3]
+    # Контрольные превышения разрешены только для явно выбранных текущих лимитов.
+    cases = {case["limit_id"]: case for manifest in manifests
+             for case in manifest["examples"]["credit_limit_report_cases"]}
+    actual_debt = debt_by_contract(ds, as_of)
+    actual_excesses = {}
+    for row in ds.rows["credit_limits"]:
+        if row[5] != "RUB":
+            raise RuntimeError(f"Неверная валюта лимита {row[0]}")
+        if row[0] in cases:
+            case = cases[row[0]]
+            if not (row[2] <= as_of and (row[3] is None or row[3] >= as_of)):
+                raise RuntimeError(f"Контрольный лимит {row[0]} не действует на отчётную дату")
+            if actual_debt[row[1]] - Decimal(row[4]) != Decimal(case["excess"]):
+                raise RuntimeError(f"Неверная задолженность для контрольного лимита {row[0]}")
+        elif Decimal(row[4]) < gross_by_contract[row[1]]:
+            raise RuntimeError(f"Незапланированное снижение лимита {row[0]}")
+        if row[2] <= as_of and (row[3] is None or row[3] >= as_of):
+            excess = actual_debt[row[1]] - Decimal(row[4])
+            if excess > 0:
+                actual_excesses[row[0]] = excess
+    expected_excesses = {lid: Decimal(c["excess"]) for lid, c in cases.items()
+                         if Decimal(c["excess"]) > 0}
+    if actual_excesses != expected_excesses or not actual_excesses:
+        raise RuntimeError("Неверный набор превышений кредитного лимита")
+    mean_excess = sum(actual_excesses.values()) / len(actual_excesses)
+    actual_report = {lid for lid, excess in actual_excesses.items()
+                     if excess >= mean_excess * Decimal("1.5") or excess >= Decimal("100000.00")}
+    expected_report = {lid for lid, case in cases.items() if case["expected_in_query_3"]}
+    if actual_report != expected_report:
+        raise RuntimeError("Неверный набор клиентов для запроса №3")
+    print(f"Кредитные лимиты: превышений {len(actual_excesses)}, среднее {money(mean_excess)}, "
+          f"ожидаемых строк запроса №3: {len(actual_report)}.")
     active_contract_clients = [row[2] for row in ds.rows["corporate_contracts"] if row[7] == "действует"]
     if len(active_contract_clients) != len(set(active_contract_clients)):
         raise RuntimeError("У корпоративного клиента найдено несколько действующих договоров")
@@ -962,9 +1105,24 @@ def validate_dataset(ds: Dataset) -> None:
             batch = batch_docs[item[2]]
             supply = supply_docs[batch[3]]
             scrapped[(batch[1], supply[3])] += 1
+    issued_warehouse = Counter()
+    returned_warehouse = Counter()
+    order_docs = {row[0]: row for row in ds.rows["orders"]}
+    for line in ds.rows["issue_lines"]:
+        issue = issue_docs[line[0]]
+        order_line = order_lines[line[1]]
+        order = order_docs[order_line[1]]
+        if issue[4] == "проведён" and order[9] is not None:
+            issued_warehouse[(order_line[2], order[9])] += line[2]
+    for line in ds.rows["return_lines"]:
+        ret = returns[line[0]]
+        order_line = order_lines[line[1]]
+        order = order_docs[order_line[1]]
+        if line[4] and ret[6] in ("принят", "возмещён") and order[9] is not None:
+            returned_warehouse[(order_line[2], order[9])] += line[2]
     warehouse_actual = {(row[0], row[1]): row[2] for row in ds.rows["warehouse_stock"]}
     for key, received_qty in supplied.items():
-        expected = received_qty - outbound[key] + inbound_warehouse[key] - scrapped[key]
+        expected = received_qty - outbound[key] + inbound_warehouse[key] - scrapped[key] - issued_warehouse[key] + returned_warehouse[key]
         if warehouse_actual.get(key) != expected:
             raise RuntimeError(f"Неверный остаток склада для товар/склад {key}: ожидалось {expected}, получено {warehouse_actual.get(key)}")
 
@@ -1030,7 +1188,7 @@ def validate_counts(ds: Dataset, scale: int) -> None:
         if got != want * scale:
             raise RuntimeError(f"Таблица {table}: ожидалось {want * scale}, сгенерировано {got}")
     if len(ds.rows) != len(TABLE_COLUMNS):
-        raise RuntimeError("Внутренняя ошибка: число таблиц генератора не равно 32 операционным таблицам")
+        raise RuntimeError("Внутренняя ошибка: число таблиц генератора не равно 33 операционным таблицам")
     print("Количество строк, которое будет загружено:")
     for table in [*FIXED_COUNTS, *DEFAULT_ROWS_PER_SCALE]:
         print(f"  {table:<22} {expected[table]:>10,}")
@@ -1062,7 +1220,7 @@ def write_copy_sql(path: Path, ds: Dataset, scale: int, seed: int, as_of: date) 
         out.write("    EXECUTE format('SELECT count(*) FROM citylinkory.%I', v_table) INTO v_actual;\n")
         out.write("    IF v_actual <> v_expected THEN RAISE EXCEPTION 'Таблица %: ожидалось % строк, получено %', v_table, v_expected, v_actual; END IF;\n")
         out.write("  END LOOP;\n")
-        out.write(f"  RAISE NOTICE 'Проверено количество строк во всех 34 таблицах: scale={scale}';\nEND $$;\nCOMMIT;\n")
+        out.write(f"  RAISE NOTICE 'Проверено количество строк во всех 35 таблицах: scale={scale}';\nEND $$;\nCOMMIT;\n")
 
 
 def main() -> int:
@@ -1071,8 +1229,8 @@ def main() -> int:
                         help="количество независимых наборов магазина (по умолчанию 1)")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED,
                         help="seed для воспроизводимой случайной выборки")
-    parser.add_argument("--as-of", type=date.fromisoformat, default=date.today(),
-                        help="дата, относительно которой строятся события (YYYY-MM-DD)")
+    parser.add_argument("--as-of", type=date.fromisoformat, default=date(2025, 12, 31),
+                        help="дата моделирования (YYYY-MM-DD, по умолчанию 2025-12-31)")
     parser.add_argument("--output", type=Path, default=Path("generated_data.sql"))
     parser.add_argument("--manifest", type=Path, default=Path("scenario_manifest.json"))
     parser.add_argument("--dry-run", action="store_true",
@@ -1085,14 +1243,14 @@ def main() -> int:
 
     ds, manifests = generate_dataset(args.scale, args.seed, args.as_of)
     validate_counts(ds, args.scale)
-    validate_dataset(ds)
-    print("Внутренние проверки FK, UNIQUE, партий, резервов, выдач, возвратов и остатков пройдены.")
+    validate_dataset(ds, manifests, args.as_of)
+    print("Внутренние проверки FK, UNIQUE, партий, резервов, выдач, возвратов, остатков, истории статусов и лимитов пройдены.")
     if not args.dry_run:
         write_copy_sql(args.output, ds, args.scale, args.seed, args.as_of)
         args.manifest.parent.mkdir(parents=True, exist_ok=True)
         args.manifest.write_text(json.dumps({
             "project": "Ситилинкоры",
-            "generator_version": 2,
+            "generator_version": 4,
             "scale": args.scale,
             "seed": args.seed,
             "as_of": args.as_of.isoformat(),

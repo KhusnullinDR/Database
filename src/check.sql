@@ -10,8 +10,8 @@ BEGIN
     SELECT count(*) INTO v_count
     FROM information_schema.tables
     WHERE table_schema = 'citylinkory' AND table_type = 'BASE TABLE';
-    IF v_count <> 34 THEN
-        RAISE EXCEPTION 'Ожидалось 34 таблицы, найдено %', v_count;
+    IF v_count <> 35 THEN
+        RAISE EXCEPTION 'Ожидалось 35 таблиц, найдено %', v_count;
     END IF;
 
     -- 2. Серийные экземпляры должны соответствовать количеству в партии.
@@ -54,13 +54,29 @@ BEGIN
             JOIN supplies s USING (supply_id)
             WHERE i.status = 'списан'
             GROUP BY b.product_id, s.warehouse_id
+        ), issued_warehouse AS (
+            SELECT ol.product_id, o.warehouse_id, sum(il.quantity)::bigint AS qty
+            FROM issue_lines il JOIN order_issues oi USING (issue_id)
+            JOIN order_lines ol USING (order_line_id)
+            JOIN orders o ON o.order_id = ol.order_id AND o.order_id = oi.order_id
+            WHERE oi.status = 'проведён' AND o.warehouse_id IS NOT NULL
+            GROUP BY ol.product_id, o.warehouse_id
+        ), returned_warehouse AS (
+            SELECT ol.product_id, o.warehouse_id, sum(rl.quantity)::bigint AS qty
+            FROM return_lines rl JOIN returns r USING (return_id)
+            JOIN order_lines ol USING (order_line_id)
+            JOIN orders o ON o.order_id = ol.order_id AND o.order_id = r.order_id
+            WHERE rl.is_usable AND r.status IN ('принят', 'возмещён') AND o.warehouse_id IS NOT NULL
+            GROUP BY ol.product_id, o.warehouse_id
         ), expected AS (
             SELECT a.product_id, a.warehouse_id,
-                   a.qty - coalesce(o.qty, 0) + coalesce(i.qty, 0) - coalesce(x.qty, 0) AS qty
+                   a.qty - coalesce(o.qty, 0) + coalesce(i.qty, 0) - coalesce(x.qty, 0) - coalesce(iw.qty, 0) + coalesce(rw.qty, 0) AS qty
             FROM supplied a
             LEFT JOIN outbound o USING (product_id, warehouse_id)
             LEFT JOIN inbound i USING (product_id, warehouse_id)
             LEFT JOIN scrapped x USING (product_id, warehouse_id)
+            LEFT JOIN issued_warehouse iw USING (product_id, warehouse_id)
+            LEFT JOIN returned_warehouse rw USING (product_id, warehouse_id)
         )
         SELECT 1
         FROM warehouse_stock ws
@@ -137,7 +153,7 @@ BEGIN
               JOIN product_batches b USING (batch_id)
               WHERE b.product_id = s.product_id
                 AND i.warehouse_id = s.warehouse_id
-                AND i.status = 'на хранении'
+                AND i.status IN ('на хранении', 'возвращён')
           )
     ) OR EXISTS (
         SELECT 1
@@ -250,11 +266,12 @@ BEGIN
         SELECT 1
         FROM order_lines ol
         JOIN orders o ON o.order_id = ol.order_id
-        JOIN pickup_points pp USING (pickup_point_id)
+        LEFT JOIN pickup_points pp USING (pickup_point_id)
+        LEFT JOIN warehouses wh ON wh.warehouse_id = o.warehouse_id
         LEFT JOIN corporate_contracts cc USING (contract_id)
         LEFT JOIN prices p
           ON p.product_id = ol.product_id
-         AND p.region_id = pp.region_id
+         AND p.region_id = coalesce(pp.region_id, wh.region_id)
          AND (o.created_at AT TIME ZONE 'UTC')::date >= p.start_date
          AND ((o.created_at AT TIME ZONE 'UTC')::date <= p.end_date OR p.end_date IS NULL)
         WHERE p.price_id IS NULL
@@ -410,6 +427,24 @@ BEGIN
         RAISE EXCEPTION 'Нет примера резервирования одной позиции на нескольких складах';
     END IF;
 
+    -- 13. История статусов и валюта кредитных лимитов.
+    -- Превышения намеренно присутствуют в контрольных сценариях запроса №3.
+    -- Их точные суммы проверяются генератором на дату --as-of.
+    IF EXISTS (
+        SELECT 1 FROM orders o
+        LEFT JOIN LATERAL (SELECT h.status FROM order_status_history h
+            WHERE h.order_id = o.order_id ORDER BY h.changed_at DESC LIMIT 1) last_status ON true
+        WHERE last_status.status IS DISTINCT FROM o.status OR NOT EXISTS (
+            SELECT 1 FROM order_status_history h WHERE h.order_id = o.order_id
+            AND h.changed_at = o.created_at AND h.status = 'создан')
+        OR EXISTS (SELECT 1 FROM order_status_history h WHERE h.order_id = o.order_id AND h.changed_at < o.created_at)
+    ) THEN RAISE EXCEPTION 'История статусов не соответствует заказам'; END IF;
+    IF EXISTS (
+        SELECT 1 FROM credit_limits cl WHERE cl.currency <> 'RUB'
+    ) THEN RAISE EXCEPTION 'Валюта кредитного лимита не RUB'; END IF;
+    IF NOT EXISTS (SELECT 1 FROM orders WHERE warehouse_id IS NOT NULL)
+       OR NOT EXISTS (SELECT 1 FROM orders WHERE pickup_point_id IS NOT NULL) THEN
+        RAISE EXCEPTION 'Не представлены оба способа выдачи'; END IF;
     RAISE NOTICE 'Все проверки целостности и контрольные сценарии пройдены.';
 END $$;
 
@@ -442,6 +477,7 @@ FROM (
     UNION ALL SELECT 'product_batches', count(*) FROM product_batches
     UNION ALL SELECT 'product_items', count(*) FROM product_items
     UNION ALL SELECT 'orders', count(*) FROM orders
+    UNION ALL SELECT 'order_status_history', count(*) FROM order_status_history
     UNION ALL SELECT 'order_lines', count(*) FROM order_lines
     UNION ALL SELECT 'reserves', count(*) FROM reserves
     UNION ALL SELECT 'transfers', count(*) FROM transfers

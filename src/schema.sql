@@ -17,6 +17,7 @@ CREATE TYPE posting_status AS ENUM ('проведён', 'аннулирован'
 CREATE TYPE return_status AS ENUM ('создан', 'принят', 'возмещён', 'отклонён');
 CREATE TYPE warranty_status AS ENUM ('принято', 'диагностика', 'ремонт', 'замена', 'отказ', 'закрыто');
 CREATE TYPE employee_status AS ENUM ('работает', 'уволен');
+CREATE TYPE currency_code AS ENUM ('RUB');
 
 -- E19/Категория товара
 CREATE TABLE product_categories (
@@ -166,6 +167,7 @@ CREATE TABLE credit_limits (
     start_date date NOT NULL CHECK (start_date BETWEEN DATE '2000-01-01' AND DATE '2100-12-31'),
     end_date date CHECK (end_date BETWEEN DATE '2000-01-01' AND DATE '2100-12-31'),
     amount numeric(14,2) NOT NULL CHECK (amount >= 0),
+    currency currency_code NOT NULL DEFAULT 'RUB',
     UNIQUE (contract_id, start_date),
     CHECK (end_date IS NULL OR end_date >= start_date),
     CONSTRAINT credit_limits_no_overlap EXCLUDE USING gist (
@@ -180,11 +182,13 @@ CREATE TABLE orders (
     created_at timestamptz NOT NULL CHECK (created_at >= TIMESTAMPTZ '2000-01-01 00:00:00+00'),
     private_client_id bigint REFERENCES private_clients(private_client_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     contract_id bigint REFERENCES corporate_contracts(contract_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
-    pickup_point_id bigint NOT NULL REFERENCES pickup_points(pickup_point_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    pickup_point_id bigint REFERENCES pickup_points(pickup_point_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    warehouse_id bigint REFERENCES warehouses(warehouse_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     employee_id bigint NOT NULL REFERENCES employees(employee_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     status order_status NOT NULL,
     payment_due_date date CHECK (payment_due_date BETWEEN DATE '2000-01-01' AND DATE '2100-12-31'),
-    CHECK (num_nonnulls(private_client_id, contract_id) = 1)
+    CHECK (num_nonnulls(private_client_id, contract_id) = 1),
+    CHECK (num_nonnulls(pickup_point_id, warehouse_id) = 1)
 );
 
 -- E13/Позиция заказа
@@ -351,6 +355,14 @@ CREATE TABLE return_items (
     return_id bigint REFERENCES returns(return_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     item_id bigint REFERENCES product_items(item_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     PRIMARY KEY (return_id, item_id)
+);
+
+-- E35/История изменения статусов заказов
+CREATE TABLE order_status_history (
+    order_id bigint NOT NULL REFERENCES orders(order_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    changed_at timestamptz NOT NULL,
+    status order_status NOT NULL,
+    PRIMARY KEY (order_id, changed_at)
 );
 
 COMMIT;
