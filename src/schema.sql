@@ -210,7 +210,8 @@ CREATE TABLE reserves (
     created_at timestamptz NOT NULL CHECK (created_at >= TIMESTAMPTZ '2000-01-01 00:00:00+00'),
     expires_at timestamptz NOT NULL CHECK (expires_at >= TIMESTAMPTZ '2000-01-01 00:00:00+00'),
     status reserve_status NOT NULL,
-    CHECK (expires_at > created_at)
+    CHECK (expires_at > created_at),
+    UNIQUE (reserve_id, order_line_id)
 );
 
 -- E15/Перемещение
@@ -315,6 +316,7 @@ CREATE TABLE receipt_lines (
     receipt_id bigint REFERENCES transfer_receipts(receipt_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     product_id bigint REFERENCES products(product_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     received_quantity integer NOT NULL CHECK (received_quantity >= 0),
+    discrepancy_note varchar(2000),
     PRIMARY KEY (receipt_id, product_id)
 );
 
@@ -354,7 +356,11 @@ CREATE TABLE return_lines (
 CREATE TABLE return_items (
     return_id bigint REFERENCES returns(return_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     item_id bigint REFERENCES product_items(item_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
-    PRIMARY KEY (return_id, item_id)
+    issue_id bigint NOT NULL,
+    PRIMARY KEY (return_id, item_id),
+    FOREIGN KEY (issue_id, item_id)
+        REFERENCES issue_items(issue_id, item_id)
+        ON DELETE RESTRICT ON UPDATE RESTRICT
 );
 
 -- E35/История изменения статусов заказов
@@ -364,5 +370,43 @@ CREATE TABLE order_status_history (
     status order_status NOT NULL,
     PRIMARY KEY (order_id, changed_at)
 );
+
+-- E36/Из каких резервов выполнена каждая строка выдачи
+CREATE TABLE reserve_issue_allocations (
+    issue_id bigint NOT NULL,
+    order_line_id bigint NOT NULL,
+    reserve_id bigint NOT NULL,
+    quantity integer NOT NULL CHECK (quantity > 0),
+    PRIMARY KEY (issue_id, order_line_id, reserve_id),
+    FOREIGN KEY (issue_id, order_line_id) REFERENCES issue_lines(issue_id, order_line_id),
+    FOREIGN KEY (reserve_id, order_line_id) REFERENCES reserves(reserve_id, order_line_id)
+);
+
+CREATE VIEW reserve_balances AS
+SELECT r.reserve_id, r.order_line_id, ol.product_id, r.warehouse_id,
+       r.quantity AS reserved_quantity, r.created_at, r.expires_at, r.status,
+       COALESCE(i.issued_quantity, 0) AS issued_quantity,
+       r.quantity - COALESCE(i.issued_quantity, 0) AS remaining_quantity
+FROM reserves r
+JOIN order_lines ol ON ol.order_line_id = r.order_line_id
+LEFT JOIN (
+    SELECT a.reserve_id, SUM(a.quantity) AS issued_quantity
+    FROM reserve_issue_allocations a
+    JOIN order_issues oi ON oi.issue_id = a.issue_id
+    WHERE oi.status = 'проведён'
+    GROUP BY a.reserve_id
+) i ON i.reserve_id = r.reserve_id;
+
+CREATE VIEW warehouse_available_stock AS
+SELECT ws.product_id, ws.warehouse_id, ws.quantity AS physical_quantity,
+       COALESCE(r.reserved_quantity, 0) AS reserved_quantity,
+       ws.quantity - COALESCE(r.reserved_quantity, 0) AS available_quantity
+FROM warehouse_stock ws
+LEFT JOIN (
+    SELECT product_id, warehouse_id, SUM(remaining_quantity) AS reserved_quantity
+    FROM reserve_balances
+    WHERE status = 'активен'
+    GROUP BY product_id, warehouse_id
+) r ON r.product_id = ws.product_id AND r.warehouse_id = ws.warehouse_id;
 
 COMMIT;

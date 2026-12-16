@@ -10,8 +10,8 @@ BEGIN
     SELECT count(*) INTO v_count
     FROM information_schema.tables
     WHERE table_schema = 'citylinkory' AND table_type = 'BASE TABLE';
-    IF v_count <> 35 THEN
-        RAISE EXCEPTION 'Ожидалось 35 таблиц, найдено %', v_count;
+    IF v_count <> 36 THEN
+        RAISE EXCEPTION 'Ожидалось 36 таблиц, найдено %', v_count;
     END IF;
 
     -- 2. Серийные экземпляры должны соответствовать количеству в партии.
@@ -300,8 +300,14 @@ BEGIN
             SELECT 1
             FROM issue_items ii
             JOIN order_issues oi USING (issue_id)
-            JOIN issue_lines il USING (issue_id)
-            WHERE ii.item_id = w.item_id AND il.order_line_id = w.order_line_id
+            JOIN issue_lines il ON il.issue_id = ii.issue_id
+            JOIN order_lines issued_line ON issued_line.order_line_id = il.order_line_id
+            JOIN product_items pi ON pi.item_id = ii.item_id
+            JOIN product_batches pb ON pb.batch_id = pi.batch_id
+            WHERE ii.item_id = w.item_id
+              AND issued_line.order_line_id = w.order_line_id
+              AND pb.product_id = ol.product_id
+              AND oi.order_id = ol.order_id
               AND oi.status = 'проведён'
         )))
         OR (NOT c.is_serialized AND (w.batch_id IS NULL OR NOT EXISTS (
@@ -428,8 +434,8 @@ BEGIN
     END IF;
 
     -- 13. История статусов и валюта кредитных лимитов.
-    -- Превышения намеренно присутствуют в контрольных сценариях запроса №3.
-    -- Их точные суммы проверяются генератором на дату --as-of.
+    -- В начальном наборе ЛР6 не должно быть превышений задолженности.
+    -- Черновики, включая контрольные заказы, не занимают лимит.
     IF EXISTS (
         SELECT 1 FROM orders o
         LEFT JOIN LATERAL (SELECT h.status FROM order_status_history h
@@ -442,9 +448,149 @@ BEGIN
     IF EXISTS (
         SELECT 1 FROM credit_limits cl WHERE cl.currency <> 'RUB'
     ) THEN RAISE EXCEPTION 'Валюта кредитного лимита не RUB'; END IF;
+    IF EXISTS (
+        WITH order_totals AS (
+            SELECT order_id, SUM(quantity * price) AS amount
+            FROM order_lines GROUP BY order_id
+        ), payment_totals AS (
+            SELECT order_id, SUM(amount) AS paid
+            FROM payments WHERE status = 'проведён' GROUP BY order_id
+        ), debts AS (
+            SELECT o.order_id, o.contract_id, cc.corporate_client_id,
+                   (o.created_at AT TIME ZONE 'UTC')::date AS order_date,
+                   GREATEST(0, COALESCE(ot.amount, 0) - COALESCE(pt.paid, 0)) AS unpaid
+            FROM orders o
+            JOIN corporate_contracts cc ON cc.contract_id = o.contract_id
+            LEFT JOIN order_totals ot ON ot.order_id = o.order_id
+            LEFT JOIN payment_totals pt ON pt.order_id = o.order_id
+            WHERE o.status IN ('подтверждён', 'в пути', 'готов к выдаче',
+                               'выдан частично', 'закрыт')
+        ), client_totals AS (
+            SELECT corporate_client_id, SUM(unpaid) AS occupied
+            FROM debts GROUP BY corporate_client_id
+        )
+        SELECT 1 FROM debts d
+        JOIN client_totals ct ON ct.corporate_client_id = d.corporate_client_id
+        LEFT JOIN credit_limits cl ON cl.contract_id = d.contract_id
+            AND cl.start_date <= d.order_date
+            AND (cl.end_date IS NULL OR cl.end_date >= d.order_date)
+        WHERE d.unpaid > 0 AND (cl.limit_id IS NULL OR ct.occupied > cl.amount)
+    ) THEN
+        RAISE EXCEPTION 'Превышение кредитного лимита или отсутствует лимит на дату заказа';
+    END IF;
     IF NOT EXISTS (SELECT 1 FROM orders WHERE warehouse_id IS NOT NULL)
        OR NOT EXISTS (SELECT 1 FROM orders WHERE pickup_point_id IS NOT NULL) THEN
         RAISE EXCEPTION 'Не представлены оба способа выдачи'; END IF;
+    -- 14. Новые связи ЛР6: количество выдачи распределено по конкретным резервам.
+    IF EXISTS (
+        SELECT 1 FROM issue_lines il
+        WHERE il.quantity <> COALESCE((
+            SELECT SUM(a.quantity) FROM reserve_issue_allocations a
+            WHERE a.issue_id = il.issue_id AND a.order_line_id = il.order_line_id
+        ), 0)
+    ) OR EXISTS (
+        SELECT 1 FROM reserve_balances WHERE remaining_quantity < 0
+    ) THEN
+        RAISE EXCEPTION 'Распределение выдачи по резервам некорректно';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM warehouse_available_stock WHERE available_quantity < 0
+    ) OR EXISTS (
+        SELECT 1 FROM reserve_balances r
+        LEFT JOIN warehouse_stock s ON s.product_id = r.product_id AND s.warehouse_id = r.warehouse_id
+        WHERE r.status = 'активен' AND r.remaining_quantity > 0 AND s.product_id IS NULL
+    ) THEN
+        RAISE EXCEPTION 'Активные резервы превышают физический остаток';
+    END IF;
+
+    -- 15. Серийные экземпляры должны соответствовать товару в документе выдачи/возврата.
+    -- Позицию заказа определяем по паре заказ + товар (UNIQUE в order_lines).
+    IF EXISTS (
+        SELECT 1 FROM issue_items ii
+        JOIN order_issues oi ON oi.issue_id = ii.issue_id
+        JOIN product_items pi ON pi.item_id = ii.item_id
+        JOIN product_batches pb ON pb.batch_id = pi.batch_id
+        JOIN products p ON p.product_id = pb.product_id
+        JOIN product_categories c ON c.category_id = p.category_id
+        WHERE NOT c.is_serialized OR NOT EXISTS (
+            SELECT 1 FROM issue_lines il
+            JOIN order_lines ol ON ol.order_line_id = il.order_line_id
+            WHERE il.issue_id = ii.issue_id
+              AND ol.order_id = oi.order_id
+              AND ol.product_id = pb.product_id
+        )
+    ) OR EXISTS (
+        SELECT 1 FROM issue_lines il
+        JOIN order_issues oi ON oi.issue_id = il.issue_id
+        JOIN order_lines ol ON ol.order_line_id = il.order_line_id
+        JOIN products p ON p.product_id = ol.product_id
+        JOIN product_categories c ON c.category_id = p.category_id
+        WHERE oi.order_id <> ol.order_id
+           OR (SELECT COUNT(*) FROM issue_items ii
+               JOIN product_items pi ON pi.item_id = ii.item_id
+               JOIN product_batches pb ON pb.batch_id = pi.batch_id
+               WHERE ii.issue_id = il.issue_id AND pb.product_id = ol.product_id)
+              <> CASE WHEN c.is_serialized THEN il.quantity ELSE 0 END
+    ) THEN
+        RAISE EXCEPTION 'Серийные экземпляры не соответствуют позициям выдачи';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM return_lines rl
+        JOIN returns r ON r.return_id = rl.return_id
+        JOIN order_lines ol ON ol.order_line_id = rl.order_line_id
+        JOIN products p ON p.product_id = ol.product_id
+        JOIN product_categories c ON c.category_id = p.category_id
+        WHERE r.order_id <> ol.order_id
+           OR (SELECT COUNT(*) FROM return_items ri
+               JOIN product_items pi ON pi.item_id = ri.item_id
+               JOIN product_batches pb ON pb.batch_id = pi.batch_id
+               WHERE ri.return_id = rl.return_id AND pb.product_id = ol.product_id)
+              <> CASE WHEN c.is_serialized THEN rl.quantity ELSE 0 END
+    ) OR EXISTS (
+        SELECT 1 FROM return_items ri
+        JOIN returns r ON r.return_id = ri.return_id
+        JOIN order_issues oi ON oi.issue_id = ri.issue_id
+        JOIN product_items pi ON pi.item_id = ri.item_id
+        JOIN product_batches pb ON pb.batch_id = pi.batch_id
+        WHERE oi.order_id <> r.order_id OR oi.status <> 'проведён' OR oi.issued_at > r.returned_at
+           OR NOT EXISTS (
+                SELECT 1 FROM order_lines ol
+                JOIN return_lines rl ON rl.order_line_id = ol.order_line_id
+                WHERE rl.return_id = ri.return_id
+                  AND ol.order_id = r.order_id
+                  AND ol.product_id = pb.product_id
+           )
+    ) OR EXISTS (
+        SELECT ri.issue_id, ri.item_id FROM return_items ri
+        JOIN returns r ON r.return_id = ri.return_id
+        WHERE r.status <> 'отклонён'
+        GROUP BY ri.issue_id, ri.item_id HAVING COUNT(*) > 1
+    ) THEN
+        RAISE EXCEPTION 'Серийные экземпляры в возврате не соответствуют выдаче';
+    END IF;
+    -- Созданные заявки тоже занимают доступный для возврата остаток;
+    -- отклонённые заявки не занимают его. Проверка не меняет физический остаток.
+    IF EXISTS (
+        SELECT 1 FROM return_lines rl
+        JOIN returns r ON r.return_id = rl.return_id
+        WHERE rl.quantity > COALESCE((
+            SELECT SUM(il.quantity) FROM issue_lines il
+            JOIN order_issues oi ON oi.issue_id = il.issue_id
+            WHERE il.order_line_id = rl.order_line_id AND oi.status = 'проведён'
+              AND oi.order_id = r.order_id AND oi.issued_at <= r.returned_at
+        ), 0)
+    ) OR EXISTS (
+        SELECT 1 FROM order_lines ol
+        WHERE COALESCE((SELECT SUM(rl.quantity) FROM return_lines rl
+            JOIN returns r ON r.return_id = rl.return_id
+            WHERE rl.order_line_id = ol.order_line_id AND r.status <> 'отклонён'), 0)
+            > COALESCE((SELECT SUM(il.quantity) FROM issue_lines il
+            JOIN order_issues oi ON oi.issue_id = il.issue_id
+            WHERE il.order_line_id = ol.order_line_id AND oi.status = 'проведён'), 0)
+    ) THEN
+        RAISE EXCEPTION 'Возврат превышает доступное для возврата количество';
+    END IF;
+
     RAISE NOTICE 'Все проверки целостности и контрольные сценарии пройдены.';
 END $$;
 
@@ -496,5 +642,6 @@ FROM (
     UNION ALL SELECT 'issue_items', count(*) FROM issue_items
     UNION ALL SELECT 'return_lines', count(*) FROM return_lines
     UNION ALL SELECT 'return_items', count(*) FROM return_items
+    UNION ALL SELECT 'reserve_issue_allocations', count(*) FROM reserve_issue_allocations
 ) AS counts
 ORDER BY table_name;

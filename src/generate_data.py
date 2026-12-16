@@ -48,26 +48,27 @@ DEFAULT_ROWS_PER_SCALE = {
     "supplies": 8,
     "product_batches": 120,
     "product_items": 1230,
-    "orders": 1200,
-    "order_status_history": 4440,
-    "order_lines": 1800,
-    "reserves": 1801,
+    "orders": 1205,
+    "order_status_history": 4447,
+    "order_lines": 1805,
+    "reserves": 1802,
     "transfers": 844,
     "transfer_receipts": 782,
     "returns": 60,
     "warranty_claims": 60,
-    "order_issues": 641,
-    "payments": 641,
+    "order_issues": 642,
+    "payments": 643,
     "warehouse_stock": 120,
     "pickup_point_stock": 120,
     "transfer_lines": 1284,
     "transfer_items": 611,
     "receipt_lines": 1192,
     "receipt_items": 566,
-    "issue_lines": 960,
+    "issue_lines": 961,
     "issue_items": 465,
     "return_lines": 60,
     "return_items": 30,
+    "reserve_issue_allocations": 961,
 }
 
 SCENARIO_COUNTS = {
@@ -120,12 +121,13 @@ TABLE_COLUMNS: dict[str, list[str]] = {
     "pickup_point_stock": ["product_id", "pickup_point_id", "quantity"],
     "transfer_lines": ["transfer_id", "product_id", "quantity"],
     "transfer_items": ["transfer_id", "item_id"],
-    "receipt_lines": ["receipt_id", "product_id", "received_quantity"],
+    "receipt_lines": ["receipt_id", "product_id", "received_quantity", "discrepancy_note"],
     "receipt_items": ["receipt_id", "item_id"],
     "issue_lines": ["issue_id", "order_line_id", "quantity"],
     "issue_items": ["issue_id", "item_id"],
     "return_lines": ["return_id", "order_line_id", "quantity", "amount", "is_usable"],
-    "return_items": ["return_id", "item_id"],
+    "return_items": ["return_id", "item_id", "issue_id"],
+    "reserve_issue_allocations": ["issue_id", "order_line_id", "reserve_id", "quantity"],
 }
 IDENTITY_TABLES = {
     "suppliers", "corporate_clients", "private_clients", "employees", "products",
@@ -341,7 +343,7 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
         active_contracts.append(contract_id)
         contract_discount[contract_id] = discount
         contract_delay[contract_id] = delay
-        # Последний активный договор оставляем без заказов: это контрольный
+        # Последний активный договор оставляем без подтверждённых заказов: это контрольный
         # пример для проверки отказа по превышению кредитного лимита в ЛР6.
         limit = Decimal("100000.00") if i == 60 else Decimal(rng.randrange(8000000, 20000001, 100000))
         contract_limit_amount[contract_id] = limit
@@ -357,7 +359,7 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
         ds.add("credit_limits", contract_id, old_limit_start, old_limit_end, "500000.00", "RUB")
         ds.add("credit_limits", contract_id, current_limit_start, None, "750000.00", "RUB")
     ids["corporate_contracts"] = active_contracts
-    order_contracts = active_contracts[:-1]  # последний договор — контрольный, без заказов
+    order_contracts = active_contracts[:-1]  # последний договор — контрольный, только черновики ЛР6
     credit_limit_test = {
         "contract_id": active_contracts[-1],
         "current_limit": money(contract_limit_amount[active_contracts[-1]]),
@@ -504,7 +506,7 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
 
     # Консервативная верхняя граница долга: полная стоимость всех заказов
     # договора, даже оплаченных/отменённых. Базовые лимиты не ниже этой суммы.
-    # Контрольные лимиты для запроса №3 будут снижены после формирования оплат.
+    # Для ЛР6 лимиты не снижаются: стартовые данные не содержат нарушений.
     gross_by_contract = defaultdict(Decimal)
     for order in order_specs:
         if order["contract_id"] is not None:
@@ -524,6 +526,34 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
             for warehouse_id, qty in line["allocations"]:
                 demand[(line["product_id"], warehouse_id)] += qty
 
+    # Активные резервы занимают физический остаток, но не уменьшают его.
+    # Перераспределяем страховой запас внутри одного товара при необходимости,
+    # сохраняя общее количество единиц и фиксированный паспорт масштаба.
+    active_needs = Counter()
+    for order in order_specs:
+        if order["scenario"] in ("created", "confirmed"):
+            for line in order["lines"]:
+                for wid, qty in line["allocations"]:
+                    active_needs[(line["product_id"], wid)] += qty
+    active_needs[(bulk_products[0], warehouses_by_region[1][0])] += 3  # частичная выдача ЛР6
+    active_needs[(serial_products[0], warehouses[0])] += 1  # списанный экземпляр
+    buffers = {(pid, wid): (10 if pid in serial_products else 50)
+               for pid in products for wid in warehouses}
+    for pid in products:
+        for wid in warehouses:
+            key = (pid, wid)
+            deficit = max(0, active_needs[key] - buffers[key])
+            for donor in warehouses:
+                if donor == wid or deficit == 0:
+                    continue
+                dk = (pid, donor)
+                moved = min(deficit, max(0, buffers[dk] - active_needs[dk]))
+                buffers[dk] -= moved
+                buffers[key] += moved
+                deficit -= moved
+            if deficit:
+                raise RuntimeError(f"Не хватает страхового запаса для активных резервов {key}")
+
     batch_by_product_warehouse: dict[tuple[int, int], int] = {}
     batch_quantity: dict[tuple[int, int], int] = {}
     warehouse_stock: Counter[tuple[int, int]] = Counter()
@@ -538,8 +568,7 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
         supply_by_warehouse[warehouse_id] = supply_id
         for product_id in products:
             serial = product_id in serial_products
-            buffer = 10 if serial else 50
-            qty = demand[(product_id, warehouse_id)] + buffer
+            qty = demand[(product_id, warehouse_id)] + buffers[(product_id, warehouse_id)]
             batch_id = ds.add("product_batches", product_id,
                               f"B-{cohort + 1:03d}-{warehouse_index + 1:02d}-{product_id:06d}",
                               supply_id, qty)
@@ -579,8 +608,9 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
                 expires_day = order["day"] + timedelta(days=3 if order["scenario"] == "expired_reserve" else 7)
                 if order["scenario"] == "sent":
                     expires_day = as_of + timedelta(days=2)
-                ds.add("reserves", line["line_id"], warehouse_id, qty,
-                       created_at, iso_ts(expires_day, 9), reserve_status)
+                reserve_id = ds.add("reserves", line["line_id"], warehouse_id, qty,
+                                    created_at, iso_ts(expires_day, 9), reserve_status)
+                line.setdefault("reserve_ids", []).append((reserve_id, qty))
 
     def update_item(item_id: int, warehouse_id: int | None, point_id: int | None, status: str) -> None:
         rows = ds.rows["product_items"]
@@ -642,7 +672,8 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
                 received = qty
                 if scenario == "partial_receipt" and not line["serial"]:
                     received = max(1, qty - 1)
-                ds.add("receipt_lines", receipt_id, line["product_id"], received)
+                ds.add("receipt_lines", receipt_id, line["product_id"], received,
+                       f"Недостача при приёмке: {qty - received} шт." if received < qty else None)
                 pickup_stock[(line["product_id"], order["point_id"])] += received
                 if line["serial"]:
                     for item_id in line["sent_items"]:
@@ -690,6 +721,21 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
             if scenario == "partial_issue" and not line["serial"]:
                 issued_qty = max(1, issued_qty - 1)
             ds.add("issue_lines", issue_id, line["line_id"], issued_qty)
+            # Распределяем фактическую выдачу по резервам этой позиции.
+            # Если резервов несколько, сначала расходуем первый созданный резерв.
+            remaining_to_allocate = issued_qty
+            for reserve_id, reserved_qty in line["reserve_ids"]:
+                allocated_qty = min(remaining_to_allocate, reserved_qty)
+                if allocated_qty > 0:
+                    ds.add("reserve_issue_allocations", issue_id, line["line_id"],
+                           reserve_id, allocated_qty)
+                    remaining_to_allocate -= allocated_qty
+                if remaining_to_allocate == 0:
+                    break
+            if remaining_to_allocate > 0:
+                raise RuntimeError(
+                    f"Для позиции {line['line_id']} не хватает резервов на выдачу {issued_qty} шт."
+                )
             issued_total += line["unit_price"] * issued_qty
             if order["direct"]:
                 key = (line["product_id"], order["warehouse_id"])
@@ -742,7 +788,8 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
         if return_status in ("принят", "возмещён"):
             if target_line["serial"]:
                 item_id = target_line["issued_items"][0]
-                ds.add("return_items", return_id, item_id)
+                ds.add("return_items", return_id, item_id,
+                       issue_by_order[order["order_id"]])
                 update_item(item_id, None, order["point_id"] if usable else None, "возвращён")
                 if usable:
                     pickup_stock[(target_line["product_id"], order["point_id"])] += 1
@@ -775,7 +822,7 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
     update_item(move["item_id"], None, None, "в пути")
     reverse_receipt_id = ds.add("transfer_receipts", f"RC-{cohort + 1:03d}-RETURN", reverse_transfer_id,
                                 move["employee_id"], iso_ts(as_of, 10))
-    ds.add("receipt_lines", reverse_receipt_id, move["product_id"], 1)
+    ds.add("receipt_lines", reverse_receipt_id, move["product_id"], 1, None)
     ds.add("receipt_items", reverse_receipt_id, move["item_id"])
     update_item(move["item_id"], move["warehouse_id"], None, "на хранении")
     examples["reverse_transfer_id"] = reverse_transfer_id
@@ -824,6 +871,100 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
     ds.add("order_issues", f"ISS-{cohort + 1:03d}-VOID", cancelled_order["order_id"],
            iso_ts(cancelled_order["day"], 13), "аннулирован")
 
+    # Контрольные сценарии ЛР6. Не расходуем RNG, чтобы сохранить старые данные.
+    # Частичная выдача со склада: 3 зарезервировано, 1 выдано, 2 подлежат освобождению.
+    test_day = as_of - timedelta(days=10)
+    test_wh = warehouses_by_region[1][0]
+    test_product = bulk_products[0]
+    test_price = price_for(product_base_price[test_product], 1, test_day, base_year, 0)
+    test_employee = active_employees[0]
+    test_order = ds.add("orders", f"ORD-{cohort + 1:03d}-LAB6-RESERVE",
+                        iso_ts(test_day, 8), active_private_clients[0], None, None,
+                        test_employee, "выдан частично", None, test_wh)
+    ds.add("order_status_history", test_order, iso_ts(test_day, 8), "создан")
+    ds.add("order_status_history", test_order, iso_ts(test_day, 9), "подтверждён")
+    ds.add("order_status_history", test_order, iso_ts(test_day + timedelta(days=3), 14), "выдан частично")
+    test_line = ds.add("order_lines", test_order, test_product, 3, money(test_price))
+    test_reserve = ds.add("reserves", test_line, test_wh, 3, iso_ts(test_day, 9),
+                          iso_ts(test_day + timedelta(days=7), 9), "активен")
+    test_issue = ds.add("order_issues", f"ISS-{cohort + 1:03d}-LAB6-RESERVE", test_order,
+                        iso_ts(test_day + timedelta(days=3), 14), "проведён")
+    ds.add("issue_lines", test_issue, test_line, 1)
+    ds.add("reserve_issue_allocations", test_issue, test_line, test_reserve, 1)
+    ds.add("payments", f"PAY-{cohort + 1:03d}-LAB6-RESERVE", test_order,
+           iso_ts(test_day + timedelta(days=3), 15), money(test_price), "проведён")
+    warehouse_stock[(test_product, test_wh)] -= 1
+    examples["lab6_partial_reserve"] = {"order_id": test_order, "order_line_id": test_line,
+        "reserve_id": test_reserve, "issue_id": test_issue, "warehouse_id": test_wh,
+        "product_id": test_product, "reserved_quantity": 3, "issued_quantity": 1,
+        "expected_release": 2, "control_at": iso_ts(as_of, 23)}
+
+    # Контрольный договор: четыре черновика, ни один пока не занимает лимит.
+    # Два заказа по отдельности помещаются в лимит, вместе — нет;
+    # ещё один превышает его сам по себе, последний полностью предоплачен.
+    cid = active_contracts[-1]
+    cp = max(bulk_products, key=lambda prod: product_base_price[prod])
+    cd = as_of - timedelta(days=1)
+    unit = price_for(product_base_price[cp], 1, cd, base_year, contract_discount[cid])
+    low_qty = int((Decimal("55000") + unit - Decimal("0.01")) // unit)
+    high_qty = int(Decimal("100000") // unit) + 1
+    credit_limit_test["draft_orders"] = []
+    for suffix, quantity, prepaid in (("A", low_qty, False), ("B", low_qty, False),
+                                     ("OVER", high_qty, False), ("PAID", high_qty, True)):
+        oid = ds.add("orders", f"ORD-{cohort + 1:03d}-LAB6-{suffix}",
+                     iso_ts(cd, 8), None, cid, pickup_by_region[1][0], test_employee,
+                     "создан", cd + timedelta(days=contract_delay[cid]), None)
+        ds.add("order_status_history", oid, iso_ts(cd, 8), "создан")
+        ds.add("order_lines", oid, cp, quantity, money(unit))
+        amount = unit * quantity
+        if prepaid:
+            ds.add("payments", f"PAY-{cohort + 1:03d}-LAB6-{suffix}", oid,
+                   iso_ts(cd, 9), money(amount), "проведён")
+        credit_limit_test["draft_orders"].append({"case": suffix, "order_id": oid,
+            "total": money(amount), "paid": money(amount if prepaid else 0)})
+
+    # Удобные ID для последующего тестирования возвратов и приёмок.
+    # Берём существующие документы, не создавая ошибочных возвратов в базе.
+    return_order = next(o for o in order_specs if o["scenario"] == "paid"
+                        and len(o["lines"]) == 2
+                        and any(not l["serial"] and l["quantity"] >= 2 for l in o["lines"]))
+    serial_line = next(l for l in return_order["lines"] if l["serial"])
+    bulk_line = next(l for l in return_order["lines"] if not l["serial"])
+    issue_id = issue_by_order[return_order["order_id"]]
+    right_item = serial_line["issued_items"][0]
+    wrong_item = next(item for iid, item in ds.rows["issue_items"]
+                      if iid != issue_id and item != right_item
+                      and ds.rows["product_batches"][ds.rows["product_items"][item - 1][2] - 1][1]
+                          == serial_line["product_id"])
+    examples["lab6_return_test"] = {"order_id": return_order["order_id"],
+        "issue_id": issue_id, "serial_order_line_id": serial_line["line_id"],
+        "correct_item_id": right_item, "wrong_item_id_same_product": wrong_item,
+        "bulk_order_line_id": bulk_line["line_id"], "bulk_issued_quantity": bulk_line["quantity"]}
+    sent_ids = {t[0] for t in ds.rows["transfers"] if t[8] == "отправлено" and
+                t[2] in warehouses and t[6] == "на пункт"}
+    sent_lines = defaultdict(list)
+    for tid, pid, qty in ds.rows["transfer_lines"]:
+        if tid in sent_ids:
+            sent_lines[tid].append({"product_id": pid, "remaining_quantity": qty})
+    receipt_test_id = next(tid for tid, lines in sent_lines.items()
+                           if len(lines) >= 2 and any(l["product_id"] in serial_products for l in lines))
+    examples["lab6_receipt_test"] = {"transfer_id": receipt_test_id,
+        "employee_id": ds.rows["transfers"][receipt_test_id - 1][5],
+        "pickup_point_id": ds.rows["transfers"][receipt_test_id - 1][3],
+        "lines": sent_lines[receipt_test_id],
+        "item_ids": [item for tid, item in ds.rows["transfer_items"] if tid == receipt_test_id]}
+
+    control_at = iso_ts(as_of, 23)
+    local_issued = Counter()
+    for iid, lid, rid, qty in ds.rows["reserve_issue_allocations"]:
+        if ds.rows["order_issues"][iid - 1][4] == "проведён":
+            local_issued[rid] += qty
+    expired = [r for r in ds.rows["reserves"] if r[2] in warehouses
+               and r[6] == "активен" and r[5] <= control_at and r[3] > local_issued[r[0]]]
+    examples["lab6_expired_reserve_test"] = {"control_at": control_at,
+        "expected_closed": len(expired),
+        "expected_released": sum(r[3] - local_issued[r[0]] for r in expired)}
+
     # 9. Снимки остатков по всем сочетаниям товар/склад и товар/пункт.
     for product_id in products:
         for warehouse_id in warehouses:
@@ -849,6 +990,7 @@ def generate_cohort(ds: Dataset, cohort: int, seed: int, as_of: date) -> dict[st
         "cohort": cohort + 1,
         "examples": examples,
         "scenario_counts": dict(SCENARIO_COUNTS),
+        "lab6_fixture_counts": {"credit_draft_orders": 4, "partially_issued_warehouse_orders": 1},
         "ids": {k: v for k, v in ids.items()},
     }
 
@@ -859,7 +1001,6 @@ def generate_dataset(scale: int, seed: int, as_of: date) -> tuple[Dataset, list[
     for cohort in range(scale):
         cohort_seed = seed + cohort * 1_000_003
         manifests.append(generate_cohort(ds, cohort, cohort_seed, as_of))
-    configure_credit_scenarios(ds, manifests, as_of)
     return ds, manifests
 
 
@@ -889,31 +1030,6 @@ def debt_by_contract(ds: Dataset, as_of: date) -> dict[int, Decimal]:
     for order_id, contract_id in eligible.items():
         debt[contract_id] += max(Decimal(0), totals[order_id] - paid[order_id])
     return debt
-
-
-def configure_credit_scenarios(ds: Dataset, manifests: list[dict[str, Any]], as_of: date) -> None:
-    """Три превышения и один лимит, равный долгу, на каждый масштабный набор."""
-    debt = debt_by_contract(ds, as_of)
-    limit_rows = {r[1]: i for i, r in enumerate(ds.rows["credit_limits"])
-                  if r[2] <= as_of and (r[3] is None or r[3] >= as_of)}
-    for manifest in manifests:
-        candidates = set(manifest["ids"]["corporate_contracts"][:-1])
-        cases = []
-        for target in map(Decimal, ("300000.00", "100000.00", "50000.00", "0.00")):
-            suitable = [cid for cid in candidates if debt[cid] >= target and debt[cid] > 0]
-            if not suitable:
-                raise RuntimeError(f"Нет договора с достаточным долгом для сценария {target}")
-            cid = max(suitable, key=lambda k: (debt[k], -k))
-            candidates.remove(cid)
-            i = limit_rows[cid]
-            row = ds.rows["credit_limits"][i]
-            limit = debt[cid] - target
-            ds.rows["credit_limits"][i] = (*row[:4], money(limit), row[5])
-            cases.append({"contract_id": cid, "limit_id": row[0],
-                          "occupied_limit": money(debt[cid]), "credit_limit": money(limit),
-                          "excess": money(target),
-                          "expected_in_query_3": target >= Decimal("100000.00")})
-        manifest["examples"]["credit_limit_report_cases"] = cases
 
 
 def expected_counts(scale: int) -> dict[str, int]:
@@ -956,7 +1072,8 @@ def validate_dataset(ds: Dataset, manifests: list[dict[str, Any]], as_of: date) 
         "issue_lines": {0: "order_issues", 1: "order_lines"},
         "issue_items": {0: "order_issues", 1: "product_items"},
         "return_lines": {0: "returns", 1: "order_lines"},
-        "return_items": {0: "returns", 1: "product_items"},
+        "return_items": {0: "returns", 1: "product_items", 2: "order_issues"},
+        "reserve_issue_allocations": {0: "order_issues", 1: "order_lines", 2: "reserves"},
     }
     for table, rules in fk_rules.items():
         for row_no, row in enumerate(ds.rows[table], 1):
@@ -979,6 +1096,7 @@ def validate_dataset(ds: Dataset, manifests: list[dict[str, Any]], as_of: date) 
         "receipt_lines": [(0, 1)], "receipt_items": [(0, 1)],
         "issue_lines": [(0, 1)], "issue_items": [(0, 1)],
         "return_lines": [(0, 1)], "return_items": [(0, 1)],
+        "reserve_issue_allocations": [(0, 1, 2)],
     }
     for table, keys in unique_rules.items():
         for indexes in keys:
@@ -1005,38 +1123,61 @@ def validate_dataset(ds: Dataset, manifests: list[dict[str, Any]], as_of: date) 
         contract = order_docs[line[1]][4]
         if contract is not None:
             gross_by_contract[contract] += Decimal(line[4]) * line[3]
-    # Контрольные превышения разрешены только для явно выбранных текущих лимитов.
-    cases = {case["limit_id"]: case for manifest in manifests
-             for case in manifest["examples"]["credit_limit_report_cases"]}
+    # ЛР6: превышений в начальных данных нет. Черновики не занимают лимит.
     actual_debt = debt_by_contract(ds, as_of)
-    actual_excesses = {}
+    test_contracts = {m["examples"]["credit_limit_test"]["contract_id"] for m in manifests}
+    if any(actual_debt[c] != 0 for c in test_contracts):
+        raise RuntimeError("Контрольный договор не должен иметь подтверждённой задолженности")
+    for m in manifests:
+        cases6 = m["examples"]["credit_limit_test"]["draft_orders"]
+        amounts = {c["case"]: Decimal(c["total"]) for c in cases6}
+        if not (0 < amounts["A"] <= 100000 and 0 < amounts["B"] <= 100000
+                and amounts["A"] + amounts["B"] > 100000 and amounts["OVER"] > 100000
+                and amounts["PAID"] == Decimal(cases6[-1]["paid"]) > 100000):
+            raise RuntimeError("Неверные контрольные заказы для триггера лимита")
+        if any(order_docs[c["order_id"]][7] != "создан" for c in cases6):
+            raise RuntimeError("Контрольные заказы должны оставаться черновиками")
+    limits_by_contract = defaultdict(list)
     for row in ds.rows["credit_limits"]:
         if row[5] != "RUB":
             raise RuntimeError(f"Неверная валюта лимита {row[0]}")
-        if row[0] in cases:
-            case = cases[row[0]]
-            if not (row[2] <= as_of and (row[3] is None or row[3] >= as_of)):
-                raise RuntimeError(f"Контрольный лимит {row[0]} не действует на отчётную дату")
-            if actual_debt[row[1]] - Decimal(row[4]) != Decimal(case["excess"]):
-                raise RuntimeError(f"Неверная задолженность для контрольного лимита {row[0]}")
-        elif Decimal(row[4]) < gross_by_contract[row[1]]:
-            raise RuntimeError(f"Незапланированное снижение лимита {row[0]}")
+        limits_by_contract[row[1]].append(row)
+        # Консервативная гарантия для обычных договоров, включая историю лимитов.
+        if row[1] not in test_contracts and Decimal(row[4]) < gross_by_contract[row[1]]:
+            raise RuntimeError(f"Лимит {row[0]} ниже полной стоимости заказов")
         if row[2] <= as_of and (row[3] is None or row[3] >= as_of):
-            excess = actual_debt[row[1]] - Decimal(row[4])
-            if excess > 0:
-                actual_excesses[row[0]] = excess
-    expected_excesses = {lid: Decimal(c["excess"]) for lid, c in cases.items()
-                         if Decimal(c["excess"]) > 0}
-    if actual_excesses != expected_excesses or not actual_excesses:
-        raise RuntimeError("Неверный набор превышений кредитного лимита")
-    mean_excess = sum(actual_excesses.values()) / len(actual_excesses)
-    actual_report = {lid for lid, excess in actual_excesses.items()
-                     if excess >= mean_excess * Decimal("1.5") or excess >= Decimal("100000.00")}
-    expected_report = {lid for lid, case in cases.items() if case["expected_in_query_3"]}
-    if actual_report != expected_report:
-        raise RuntimeError("Неверный набор клиентов для запроса №3")
-    print(f"Кредитные лимиты: превышений {len(actual_excesses)}, среднее {money(mean_excess)}, "
-          f"ожидаемых строк запроса №3: {len(actual_report)}.")
+            if actual_debt[row[1]] > Decimal(row[4]):
+                raise RuntimeError(f"Превышение лимита {row[0]} на отчётную дату")
+
+    # Дополнительно проверяем правила будущего триггера: долги по всем договорам
+    # одного клиента и лимит договора, действующий на дату конкретного заказа.
+    contract_clients = {r[0]: r[2] for r in ds.rows["corporate_contracts"]}
+    accepted = {"подтверждён", "в пути", "готов к выдаче", "выдан частично", "закрыт"}
+    totals = defaultdict(Decimal)
+    paid = defaultdict(Decimal)
+    for line in ds.rows["order_lines"]:
+        totals[line[1]] += Decimal(line[4]) * line[3]
+    for pay in ds.rows["payments"]:
+        if pay[5] == "проведён":
+            paid[pay[2]] += Decimal(pay[4])
+    debt_by_client = defaultdict(Decimal)
+    unpaid = []
+    for o in ds.rows["orders"]:
+        if o[4] is None or o[7] not in accepted:
+            continue
+        balance = max(Decimal(0), totals[o[0]] - paid[o[0]])
+        if balance > 0:
+            debt_by_client[contract_clients[o[4]]] += balance
+            unpaid.append(o)
+    for o in unpaid:
+        order_date = date.fromisoformat(o[2][:10])
+        valid = [r for r in limits_by_contract[o[4]]
+                 if r[2] <= order_date and (r[3] is None or r[3] >= order_date)]
+        if len(valid) != 1:
+            raise RuntimeError(f"Для заказа {o[0]} отсутствует единственный действующий лимит")
+        if debt_by_client[contract_clients[o[4]]] > Decimal(valid[0][4]):
+            raise RuntimeError(f"Превышение лимита по заказу {o[0]}")
+    print("Кредитные лимиты: превышений 0; запрос №3 должен вернуть 0 строк на отчётную дату.")
     active_contract_clients = [row[2] for row in ds.rows["corporate_contracts"] if row[7] == "действует"]
     if len(active_contract_clients) != len(set(active_contract_clients)):
         raise RuntimeError("У корпоративного клиента найдено несколько действующих договоров")
@@ -1066,6 +1207,66 @@ def validate_dataset(ds: Dataset, manifests: list[dict[str, Any]], as_of: date) 
     for line_id, quantity in issued.items():
         if quantity > order_lines[line_id][3]:
             raise RuntimeError(f"Выдача по позиции {line_id} превышает заказанное количество")
+
+    # Точное соответствие выдач резервам, серийных экземпляров — строкам документов.
+    reserve_docs = {r[0]: r for r in ds.rows["reserves"]}
+    issue_line_docs = {(r[0], r[1]): r[2] for r in ds.rows["issue_lines"]}
+    allocation_by_issue = Counter()
+    consumed = Counter()
+    for iid, lid, rid, qty in ds.rows["reserve_issue_allocations"]:
+        if (iid, lid) not in issue_line_docs or reserve_docs[rid][1] != lid or qty <= 0:
+            raise RuntimeError("Некорректная связь выдачи с резервом")
+        allocation_by_issue[(iid, lid)] += qty
+        if issue_docs[iid][4] == "проведён":
+            consumed[rid] += qty
+    if dict(allocation_by_issue) != issue_line_docs:
+        raise RuntimeError("Количество выдачи не совпадает с распределением по резервам")
+    if any(consumed[rid] > row[3] for rid, row in reserve_docs.items()):
+        raise RuntimeError("Выдано больше, чем зарезервировано")
+    active_reserved = Counter()
+    for rid, row in reserve_docs.items():
+        if row[6] == "активен":
+            active_reserved[(order_lines[row[1]][2], row[2])] += row[3] - consumed[rid]
+    physical = {(r[0], r[1]): r[2] for r in ds.rows["warehouse_stock"]}
+    if any(qty > physical.get(key, 0) for key, qty in active_reserved.items()):
+        raise RuntimeError("Активные резервы превышают физический остаток")
+    item_product = {r[0]: ds.rows["product_batches"][r[2] - 1][1] for r in ds.rows["product_items"]}
+    order_line_by_order_product = {
+        (r[1], r[2]): r[0] for r in ds.rows["order_lines"]
+    }
+    issued_items = {(iid, item) for iid, item in ds.rows["issue_items"]}
+    item_counts = Counter()
+    for iid, item in issued_items:
+        issue_order_id = issue_docs[iid][2]
+        line_id = order_line_by_order_product.get((issue_order_id, item_product[item]))
+        if line_id is None or (iid, line_id) not in issue_line_docs:
+            raise RuntimeError("Экземпляр не соответствует позиции документа выдачи")
+        item_counts[(iid, line_id)] += 1
+    for key, qty in issue_line_docs.items():
+        serial = products[order_lines[key[1]][2]][3] in (1, 2)
+        if item_counts[key] != (qty if serial else 0):
+            raise RuntimeError("Неверное количество серийных экземпляров в выдаче")
+    return_line_docs = {(r[0], r[1]): r[2] for r in ds.rows["return_lines"]}
+    return_item_counts = Counter()
+    seen_returned = set()
+    return_headers = {r[0]: r for r in ds.rows["returns"]}
+    for rid, item, iid in ds.rows["return_items"]:
+        return_order_id = return_headers[rid][2]
+        line_id = order_line_by_order_product.get((return_order_id, item_product[item]))
+        if line_id is None or (rid, line_id) not in return_line_docs \
+                or (iid, item) not in issued_items \
+                or issue_docs[iid][4] != "проведён" \
+                or issue_docs[iid][2] != return_order_id:
+            raise RuntimeError("Возвращаемый экземпляр отсутствует в выдаче этого заказа или позиции")
+        if return_headers[rid][6] != "отклонён":
+            if (iid, item) in seen_returned:
+                raise RuntimeError("Экземпляр возвращён повторно")
+            seen_returned.add((iid, item))
+        return_item_counts[(rid, line_id)] += 1
+    for key, qty in return_line_docs.items():
+        serial = products[order_lines[key[1]][2]][3] in (1, 2)
+        if return_item_counts[key] != (qty if serial else 0):
+            raise RuntimeError("Неверное количество серийных экземпляров в возврате")
 
     returned = Counter()
     returns = {row[0]: row for row in ds.rows["returns"]}
@@ -1188,7 +1389,7 @@ def validate_counts(ds: Dataset, scale: int) -> None:
         if got != want * scale:
             raise RuntimeError(f"Таблица {table}: ожидалось {want * scale}, сгенерировано {got}")
     if len(ds.rows) != len(TABLE_COLUMNS):
-        raise RuntimeError("Внутренняя ошибка: число таблиц генератора не равно 33 операционным таблицам")
+        raise RuntimeError("Внутренняя ошибка: число таблиц генератора не равно 34 операционным таблицам")
     print("Количество строк, которое будет загружено:")
     for table in [*FIXED_COUNTS, *DEFAULT_ROWS_PER_SCALE]:
         print(f"  {table:<22} {expected[table]:>10,}")
@@ -1220,7 +1421,7 @@ def write_copy_sql(path: Path, ds: Dataset, scale: int, seed: int, as_of: date) 
         out.write("    EXECUTE format('SELECT count(*) FROM citylinkory.%I', v_table) INTO v_actual;\n")
         out.write("    IF v_actual <> v_expected THEN RAISE EXCEPTION 'Таблица %: ожидалось % строк, получено %', v_table, v_expected, v_actual; END IF;\n")
         out.write("  END LOOP;\n")
-        out.write(f"  RAISE NOTICE 'Проверено количество строк во всех 35 таблицах: scale={scale}';\nEND $$;\nCOMMIT;\n")
+        out.write(f"  RAISE NOTICE 'Проверено количество строк во всех 36 таблицах: scale={scale}';\nEND $$;\nCOMMIT;\n")
 
 
 def main() -> int:
@@ -1250,7 +1451,7 @@ def main() -> int:
         args.manifest.parent.mkdir(parents=True, exist_ok=True)
         args.manifest.write_text(json.dumps({
             "project": "Ситилинкоры",
-            "generator_version": 4,
+            "generator_version": 6,
             "scale": args.scale,
             "seed": args.seed,
             "as_of": args.as_of.isoformat(),
