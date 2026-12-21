@@ -28,6 +28,3 @@ SET search_path TO citylinkory, public;
 
 - установка триггеров
 psql -X -v ON_ERROR_STOP=1 -h localhost -U damin -d citylinkory -f install_lab6.sql
-
-- запуск тестов
-psql -X -v ON_ERROR_STOP=1 -h localhost -U damin -d citylinkory -f test/run_all.sql
